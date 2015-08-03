@@ -45,6 +45,8 @@ https://blog.8thlight.com/uncle-bob/2012/08/13/the-clean-architecture.html
 
 I will just summarise some key elements of the architecture here to get you start, and then I will focus on the implementation.
 
+![Clean Architecture (simplified)](https://raw.githubusercontent.com/stephanhoekstra/clean-architecture/master/Content/Clean-Architecture.png)
+
 1. Separation of concerns. 
 One of the main ideas behind the clean architecture is to separate concerns of your solution, and to do that by strictly managing the direction your dependencies.
 
