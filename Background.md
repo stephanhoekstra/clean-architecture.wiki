@@ -59,17 +59,43 @@ Notice that the dependencies in this diagram always point **inwards** when cross
 The 'inwards dependency' rule is not limited to the business rules, but applies everywhere. However, for me, isolation of the business rules is one of the most valuable things this design has to offer.
 
 In practice, these concepts map to my solution in the following ways (in-side -> out):
-1. Entities
-2. Use cases
-3. Interface adapters
-4. Frameworks and drivers
+1. Entities - Plain C# objects which model the domain
+2. Use cases - I use 'Interactor objects' which map 1:1 onto use cases 
+3. Interface Adapters - ASP.NET MVC Controllers go here. Also database.
+4. Frameworks and drivers - The lower level details of the web (Http) which is mostly handled by Asp.Net itself if you're building a web application. The database. 
 
-I will walk you through them.
-
+I will walk you through these components in detail.
 
 
 # Implementing the clean architecture with .Net and MVC
-##Use cases
+##Starting with the use cases
+We use scrum and user stories which capture the intention of the end-user and the business value of the functionality that we're going to build. 
+We use backlog refinement session to get to the details of what it actually means to get this user story done.
+
+This can be expressed in a formal use-case. For Example 
+
+> Use case: Create Order
+> 
+> Data:
+> - Customer Id
+> - Product Id
+> - Product Quantity
+> - Shipping Address
+> 
+> Primary Course
+> - The customer issues a "Create Order" command with above data
+> - System validates all data
+> - System creates order and reserves the requested product quantity in the inventory
+> - System delivers order Id to the customer for future reference
+>
+> Exception Course: Validation Error
+> - System delivers the error to customer
+
+We do not necessarilly write these down the use cases in such a formal way, but it is useful to illustrate some aspects of the architecture. 
+Notice that this use case describes what needs to happen before we can let the user create an order through the system. 
+It does not specify anything about saving the order, or exposing it through a web site. 
+
+The Use case maps nicely onto an Interactor Object
  
 ##entities 
 ##gateways 
