@@ -47,21 +47,30 @@ I will just summarise some key elements of the architecture here to get you star
 
 ![Clean Architecture (simplified)](https://raw.githubusercontent.com/stephanhoekstra/clean-architecture/master/Content/Clean-Architecture.png)
 
-1. Separation of concerns. 
-One of the main ideas behind the clean architecture is to separate concerns of your solution, and to do that by strictly managing the direction your dependencies.
+One of the goals of this architecture is to give center stage to the business of the application / enterprise.
+This is visualised above by placing the domain and use cases in the center of the 'onion'. 
 
-2. Dependencies cross boundaries pointing inwards.
-At the center of the diagram you see the business logic: the domain model and the interactors (use case objects).
-(entity). **Notice that all the dependencies are pointed inwards** - These parts of your solution should have no knowlegde of how user input is gathered, how the results are displayed, or where data comes from. 
-They are isolated from these 'implementation details'. A benefit is that you can easily unit test them. 
+Notice that the dependencies in this diagram always point **inwards** when crossing architectural boundaries. This ensures, that your business rules are not mixed with your choices in frameworks. This has some benefits
+- separation of concerns
+- business rules _just describe_ how your business domain actually works, nothing else
+- easy to change data storage, or web framework architecture, without having to change the business rule code
+- unit testability and safe refactoring of business rules as you learn more about your domain. (agile)
 
-One of the goals of this architecture is to allow these business rules to
-- cleanly and expressively describe how your business domain actually works
-- lend themselves to unit testing and refactoring
-- be easy to change without lots of side effects (agile)
+The 'inwards dependency' rule is not limited to the business rules, but applies everywhere. However, for me, isolation of the business rules is one of the most valuable things this design has to offer.
+
+In practice, these concepts map to my solution in the following ways (in-side -> out):
+1. Entities
+2. Use cases
+3. Interface adapters
+4. Frameworks and drivers
+
+I will walk you through them.
+
+
 
 # Implementing the clean architecture with .Net and MVC
-##use cases 
+##Use cases
+ 
 ##entities 
 ##gateways 
 ##presenters 
