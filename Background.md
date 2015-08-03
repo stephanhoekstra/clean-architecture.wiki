@@ -95,8 +95,15 @@ We do not necessarilly write these down the use cases in such a formal way, but 
 Notice that this use case describes what needs to happen before we can let the user create an order through the system. 
 It does not specify anything about saving the order, or exposing it through a web site. 
 
-The Use case maps nicely onto an Interactor Object
+The Use case maps nicely onto an Interactor Object:
+https://gist.github.com/stephanhoekstra/f8e32f65c0f8bb021a7d
  
+The interactor takes in a plain request object, and returns a plain response object. Both are passed in or out through the IRequestHandler<TRequest,TResponse> interface, which serves as the boundary Uncle Bob mentions in his talk.
+
+Although he states that these request-/response-models should ideally be used as structs, meaning to say immutable datastructures, I am using classes which implement the IRequest/IResponse interface. This is one of the consequences of choosing a library called Mediatr (which I shall explain in a minute).
+
+For all intents and purposes however, these messages are plain data structures without any behaviour. They should map directly to the in- and ouput as specified by the use case. 
+
 ##entities 
 ##gateways 
 ##presenters 
