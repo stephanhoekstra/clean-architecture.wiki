@@ -34,19 +34,19 @@ This blogpost is about sharing the code example that I wish my younger self woul
 Maybe it can save some of you some time. 
 
 #Clean architecture in a nutshell
-
+If you are unfamiliar with the 'clean architecture' I suggest watching the videos (or this new one from OOP 2015 that was recently posted on youtube: https://www.youtube.com/watch?v=0oGpWmS0aYQ
 https://blog.8thlight.com/assets/posts/2012-08-13-the-clean-architecture/CleanArchitecture-81565aba46f035911a5018e77a0f2d4e.jpg
 https://blog.8thlight.com/uncle-bob/2012/08/13/the-clean-architecture.html
 
+I just 
 
-# Use cases
-todo
-
-# Implementing the use case
-todo
-
-# "The Web"
-todo
+# Implementing the clean architecture with .Net and MVC
+##use cases 
+##entities 
+##gateways 
+##presenters 
+##web 
+##db
 
 # Useful frameworks that make life easy
 - todo
