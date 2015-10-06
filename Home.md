@@ -64,7 +64,7 @@ In practice, these concepts map to my solution in the following ways (in-side ->
 3. Interface Adapters - ASP.NET MVC Controllers go here. Also database.
 4. Frameworks and drivers - The lower level details of the web (Http) which is mostly handled by Asp.Net itself if you're building a web application. The database. 
 
-I will walk you through these components in detail.
+I will walk you through my implementation of these components in detail.
 
 
 # Implementing the clean architecture with .Net and MVC
@@ -96,20 +96,39 @@ Notice that this use case describes what needs to happen before we can let the u
 It does not specify anything about saving the order, or exposing it through a web site. 
 
 The Use case maps nicely onto an Interactor Object:
+
+[code snippet here]
 https://gist.github.com/stephanhoekstra/f8e32f65c0f8bb021a7d
  
 The interactor takes in a plain request object, and returns a plain response object. Both are passed in or out through the IRequestHandler<TRequest,TResponse> interface, which serves as the boundary Uncle Bob mentions in his talk.
 
-Although he states that these request-/response-models should ideally be used as structs, meaning to say immutable datastructures, I am using classes which implement the IRequest/IResponse interface. This is one of the consequences of choosing a library called Mediatr (which I shall explain in a minute).
+He states that these request-/response-models should ideally be used as structs, meaning to say immutable datastructures. I am using classes which implement the IRequest/IResponse interface (more on this later). I'm breaking the _letter_ of the talk while still trying to follow it's 'spirit'.
 
 For all intents and purposes however, these messages are plain data structures without any behaviour. They should map directly to the in- and ouput as specified by the use case. 
 
 ##entities 
+The entities are where the shared business logic lives. They...
+- Are plain old objects (POCO)
+- _Encapsulate business logic_
+- do not use or know about any libraries 
+- do not use or know about persistence or 'databases'
+
+Notice the emphasis on business logic encapsulation. This means that the domain entities are objects that have methods and model interesting behaviour. They should not just be datastructures.
+
+The focus of this article is to describe technical implementation details of the clean architecture. For that reason I will not discuss the details of domain here.
+
+If you want to learn more about domain modeling, I recommend the book [Implementing Domain-Driven Design](https://vaughnvernon.co/?page_id=168) by Vaugn Vernon. 
+
+For now, mine is absurdly simple and looks like this:
+[snippet goes here] 
+
 ##gateways 
+
+
 ##presenters 
 ##web 
 ##db
-
+##putting it all together
 # Useful frameworks that make life easy
 - todo
 
