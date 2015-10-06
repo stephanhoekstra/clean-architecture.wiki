@@ -123,9 +123,23 @@ For now, mine is absurdly simple and looks like this:
 [snippet goes here] 
 
 ##gateways 
+In the clean architecture Gateways are modeled as interface adapters. 
+This means that they are in between the application and the mechanism that is used for data persistance.
+
+In practice, this means we can use a design pattern that might seem familiar: Good old 'Repository pattern'.
+
+    public interface IRepository<T>
+    {
+        T Save(T t);
+        T Get(long id);
+        void Update(T t);
+        void Delete(long id);
+        T Get(string naam);
+    }
+
+[code snippet goes here]
 
 
-##presenters 
 ##web 
 ##db
 ##putting it all together
@@ -136,4 +150,7 @@ For now, mine is absurdly simple and looks like this:
 todo
 
 # Feedback
+todo
+
+##presenters 
 todo
