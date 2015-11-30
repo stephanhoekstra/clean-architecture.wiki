@@ -198,6 +198,8 @@ Uncle Bob:
 That's right and there is not much to be said about it here. Let the view-engines parse html and let the ADO drivers do their SQL stuff. But keep it away from the inner business logic circles. 
 
 
+#The Whole Enchilada
+
 #Conclusion
 The 'inwards dependency rule' is a way to keep your business rule unaffected by externalities like web frameworks and databases.
 This keeps the business rules clean, easily changable and easily testable. 
