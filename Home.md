@@ -1,7 +1,11 @@
 # Discovering the clean architecture
-Skip this paragraph to get to the good stuff.
+As a junior software developer I have always had this intuition that I was doing something fundamentally wrong. I was getting stuff done but always ended up painting myself into a corner. Something was off. But I could not put my finger on it. Where to start?   
 
-As a junior web developer I have for a long time been brought up to go about engineering web-applications like this:
+A few years ago I stumbled upon on inspiring talk by Robert Martin about seperation of concerns. It hit home with me because it addressed that feeling and clearly outlined an alternative: a 'clean architecture'.
+
+This post is about how I've tried to put some of his ideas into practice.
+
+## Once upon a time
 
 > Project manager: "the client wants this online shop where you can order products." 
 
@@ -14,143 +18,195 @@ As a junior web developer I have for a long time been brought up to go about eng
 Three months later: 
 > Project Manager: "Why do we have so many bugs? Why does the page load so slowly? Why does it take you so long to make changes to the system?"
 
-I had some hunches... Because the database had become the bottleneck. Because presentation logic was mixed up with business logic and data access. Because testing was so painful that we never really properly tested anything. 
+I had some hunches... I recognised that the database had become the bottleneck. that presentation logic was mixed up with business logic and data access. That testing was so painful that we never really properly tested anything. 
 But I could never articulate a solution.
 
-A couple of years later I came across an inspiring talk by Robert Martin about seperation of concerns. It hit home with me because I had always had some intuition that I had been going about things entirely the wrong way. 
-But nobody had ever showed me how to do it _right_, untill then.
+##Another way
 
-`https://www.youtube.com/watch?v=WpkDN78P884`
+`https://www.youtube.com/watch?v=0oGpWmS0aYQ`
 
 In this talk Uncle Bob describes a different approach, a clean architecture in which the behaviour of the application is central, and decoupled from and "the web" and "the database". Those things still play a role, but they do not drive the design. They do not bleed into the business logic.  
   
-But there was a problem! Uncle Bob _didn't show me any source code_. 
+This spoke directly to the concerns I had before and it even offered a solution. But there was a problem! Uncle Bob _didn't show me any source code_. 
 I didn't grasp the ideas well enough to implement them without an example.
 
-So I bought and read his books and video courses, and learned a lot in the process.
+So I and read his books and studied video courses, and learned a lot in the process.
 But I was still struggling trying to apply these principles in real world projects. 
 
 After a while I figured out an approach that adheres to some of these principles and also works really well for me in practice. 
-This blogpost is about sharing the code example that I wish my younger self would have had access to years ago. 
+In this blogpost I will clarify some of the implementation details - I hope to explain how these work _for me_ and maybe share some code examples that I wish my younger self would have had access to years ago. 
+ 
 
-Maybe it can save some of you some time. 
-
+ 
 #Clean architecture in a nutshell
-If you are unfamiliar with the 'clean architecture', I am not going to explain it in detail here.
-I suggest watching the video above by Uncle Bob, who does a much better job.
-Alternatively you can have a look at his blog
-- https://blog.8thlight.com/assets/posts/2012-08-13-the-clean-architecture/CleanArchitecture-81565aba46f035911a5018e77a0f2d4e.jpg
-https://blog.8thlight.com/uncle-bob/2012/08/13/the-clean-architecture.html
-- Or this recent talk aat OOP conference (2015) https://www.youtube.com/watch?v=0oGpWmS0aYQ
 
+If you are completely unfamiliar with the 'clean architecture', do not expect me to explain it in detail here.
+This article is not an attempt to explain the clean architecture, instead I will follow his architectural advice (https://blog.8thlight.com/uncle-bob/2012/08/13/the-clean-architecture.html) and prop it up with examples of my real world implementations.
+ 
 I will just summarise some key elements of the architecture here to get you start, and then I will focus on the implementation.
 
-![Clean Architecture (simplified)](https://raw.githubusercontent.com/stephanhoekstra/clean-architecture/master/Content/Clean-Architecture.png)
+https://raw.githubusercontent.com/stephanhoekstra/clean-architecture/master/Content/Clean-Architecture.png)
 
-One of the goals of this architecture is to give center stage to the business of the application / enterprise.
-This is visualised above by placing the domain and use cases in the center of the 'onion'. 
+One of the goals of the clean architecture is to give center stage to the business logic of the application / enterprise.
+This is visualised above where the domain and use cases are positioned in the center of the 'onion'. 
 
-Notice that the dependencies in this diagram always point **inwards** when crossing architectural boundaries. This ensures, that your business rules are not mixed with your choices in frameworks. This has some benefits
+Notice that the dependencies in this diagram always point **inwards** when crossing architectural boundaries. This ensures that your business rules are independent of your choices in framework. The more general 'policies' and business rules do not depend on the more concrete implementations and frameworks.
+
+This has has some benefits:
 - separation of concerns
 - business rules _just describe_ how your business domain actually works, nothing else
 - easy to change data storage, or web framework architecture, without having to change the business rule code
-- unit testability and safe refactoring of business rules as you learn more about your domain. (agile)
+- unit testability and safe refactoring of business rules as you learn more about your domain. (It supports 'agile')
 
 The 'inwards dependency' rule is not limited to the business rules, but applies everywhere. However, for me, isolation of the business rules is one of the most valuable things this design has to offer.
 
-In practice, these concepts map to my solution in the following ways (in-side -> out):
-1. Entities - Plain C# objects which model the domain
-2. Use cases - I use 'Interactor objects' which map 1:1 onto use cases 
-3. Interface Adapters - ASP.NET MVC Controllers go here. Also database.
-4. Frameworks and drivers - The lower level details of the web (Http) which is mostly handled by Asp.Net itself if you're building a web application. The database. 
+## The Dependency Rule
 
-I will walk you through my implementation of these components in detail.
+Uncle Bob:
+> The concentric circles represent different areas of software. In general, the further in you go, the higher level the software becomes. The outer circles are mechanisms. The inner circles are policies.
 
+At Funda, I mostly work on complex (web) applications using the Microsoft .Net stack. 
+I use the following structure in most of the projects that I work on.
 
-# Implementing the clean architecture with .Net and MVC
-##Starting with the use cases
-We use scrum and user stories which capture the intention of the end-user and the business value of the functionality that we're going to build. 
-We use backlog refinement session to get to the details of what it actually means to get this user story done.
+- Frameworks and Drivers: Asp.Net Framework, SQL Server, Ado.Net, etcetera.
+- Interface Adapters: MVC Controllers, Gateways (Repository pattern)
+- Business Rules: Messages, Validators, Use cases, Entities
+
+#Entities
+Uncle Bob: 
+> Entities encapsulate Enterprise wide business rules. An entity can be an object with methods, or it can be a set of data structures and functions. It doesn’t matter so long as the entities could be used by many different applications in the enterprise.
+
+> If you don’t have an enterprise, and are just writing a single application, then these entities are the business objects of the application. They encapsulate the most general and high-level rules. They are the least likely to change when something external changes. For example, you would not expect these objects to be affected by a change to page navigation, or security. No operational change to any particular application should affect the entity layer.
+
+There is a lot that can be said about how to model a business domain, but the low level implementation is pretty straightforward: I use 'plain old c# objects' that model how the most general objects and policies in the application. 
+
+Examples in Funda might be:
+- House
+- User (consumer or realtor)
+- Complex search query
+- Advertising campaign
+- Invoicing policies 
+- etcetera...
+  
+These are at the center of the architecture and have no outbond dependencies (on frameworks, databases or the web.)  
+
+#Use Cases
+Uncle Bob: 
+> The software in this layer contains application specific business rules. It encapsulates and implements all of the use cases of the system. These use cases orchestrate the flow of data to and from the entities, and direct those entities to use their enterprise wide business rules to achieve the goals of the use case.
+
+At Funda we use scrum and user stories which capture the intention of the end-user and the business value of the functionality that we're going to build. 
+I try to get at the details of what it actually means to get this user story done before building it by capturing the functional details of the user story.
 
 This can be expressed in a formal use-case. For Example 
 
-> Use case: Create Order
+> Use case: Contact real estate agent
 > 
 > Data:
-> - Customer Id
-> - Product Id
-> - Product Quantity
-> - Shipping Address
+> - Customer email address
+> - Customer phone number
+> - House Address
 > 
 > Primary Course
-> - The customer issues a "Create Order" command with above data
+> - The customer issues a "Contact Real Estate Agent" command with above data
 > - System validates all data
-> - System creates order and reserves the requested product quantity in the inventory
-> - System delivers order Id to the customer for future reference
+> - System saves the contact information for reporting purposes 
+> - System sends an email with customer data to real estate agent 
 >
 > Exception Course: Validation Error
 > - System delivers the error to customer
 
-We do not necessarilly write these down the use cases in such a formal way, but it is useful to illustrate some aspects of the architecture. 
-Notice that this use case describes what needs to happen before we can let the user create an order through the system. 
-It does not specify anything about saving the order, or exposing it through a web site. 
+We do not necessarilly write down the use cases in such a formal way, but I have included the formal usecase because it is useful to illustrate some aspects of the architecture. 
 
-The Use case maps nicely onto an Interactor Object:
+Notice that this use case just describes what is needed in the interaction between the user and the system.
+It does not specify any details about how the contact information is saved (to a data store?), or even that the functionality is exposed through form on the funda website.
+
+This use case might apply to console application, or a phone-in call centre. You couldn't tell just by looking at the formal use-case. (The business rules are agnostic of the delivery mechanism.) 
+
+In the clean architecture, the 'primary case' of a Use Case like this one maps nicely onto an Interactor Object. Interactor objects are objects which model the interactions of the user with the system (the use case) in terms of manipulating the domain entities.
 
 [code snippet here]
 https://gist.github.com/stephanhoekstra/f8e32f65c0f8bb021a7d
  
-The interactor takes in a plain request object, and returns a plain response object. Both are passed in or out through the IRequestHandler<TRequest,TResponse> interface, which serves as the boundary Uncle Bob mentions in his talk.
-
-He states that these request-/response-models should ideally be used as structs, meaning to say immutable datastructures. I am using classes which implement the IRequest/IResponse interface (more on this later). I'm breaking the _letter_ of the talk while still trying to follow it's 'spirit'.
-
-For all intents and purposes however, these messages are plain data structures without any behaviour. They should map directly to the in- and ouput as specified by the use case. 
-
-##entities 
-The entities are where the shared business logic lives. They...
-- Are plain old objects (POCO)
-- _Encapsulate business logic_
-- do not use or know about any libraries 
-- do not use or know about persistence or 'databases'
-
-Notice the emphasis on business logic encapsulation. This means that the domain entities are objects that have methods and model interesting behaviour. They should not just be datastructures.
-
-The focus of this article is to describe technical implementation details of the clean architecture. For that reason I will not discuss the details of domain here.
-
-If you want to learn more about domain modeling, I recommend the book [Implementing Domain-Driven Design](https://vaughnvernon.co/?page_id=168) by Vaugn Vernon. 
-
-For now, mine is absurdly simple and looks like this:
-[snippet goes here] 
-
-##gateways 
-In the clean architecture Gateways are modeled as interface adapters. 
-This means that they are in between the application and the mechanism that is used for data persistance.
-
-In practice, this means we can use a design pattern that might seem familiar: Good old 'Repository pattern'.
-
-    public interface IRepository<T>
-    {
-        T Save(T t);
-        T Get(long id);
-        void Update(T t);
-        void Delete(long id);
-        T Get(string naam);
-    }
-
-[code snippet goes here]
+The interactor accepts a plain request message, and returns a plain message object. 
+This is how we de-couple the business rules from the Interface adapters (usually MVC controllers in my case).   
 
 
-##web 
-##db
-##putting it all together
-# Useful frameworks that make life easy
-- todo
+#Interface Adapters
 
-# When to use this approach
-todo
+Uncle Bob: 
+> The software in this layer is a set of adapters that convert data from the format most convenient for the use cases and entities, to the format most convenient for some external agency such as the Database or the Web. It is this layer, for example, that will wholly contain the MVC architecture of a GUI. The Presenters, Views, and Controllers all belong in here. The models are likely just data structures that are passed from the controllers to the use cases, and then back from the use cases to the presenters and views.
 
-# Feedback
-todo
+Indeed this is where most of the web application 'stuff' is found. 
 
-##presenters 
-todo
+Let's have a look at a common example in a .Net MVC application:
+
+1. A user, in this case a potential buyer wants to contact the real estate agent.
+2. They go to the site and submit a form on the website
+3. The form-data is converted into a message, then validated,
+4. the message is processed by the system 
+5. and the user receives a confirmation (in the shape of a Html page with Http status 200 OK)
+
+When the user submits the form, it is posted to the server and then converted by a MVC modelbinder into an MVC viewmodel.
+This all happens in the 'Interface Adapter'.
+
+Now we must cross the boundary into the inner layers of the application where the business logic happens. 
+
+
+Uncle Bob: 
+> Typically the data that crosses the boundaries is simple data structures. You can use basic structs or simple Data Transfer objects if you like. Or the data can simply be arguments in function calls. Or you can pack it into a hashmap, or construct it into an object. The important thing is that isolated, simple, data structures are passed across the boundaries. We don’t want to cheat and pass Entities or Database rows. We don’t want the data structures to have any kind of dependency that violates The Dependency Rule.
+
+> [...] when we pass data across a boundary, it is always in the form that is most convenient for the inner circle.
+
+This is an essential insight. Repeat:
+"When we pass data across a boundary, it is always in the form that is most convenient for the inner circle"
+
+It is very tempting to just pass the MVC viewmodel into the interactor object, but we must resist this temptation. It would introduce an outward dependency and tight coupling. In time, it will acummulate more tight coupling and 'web stuff' and the inner parts of the system will become fragile and difficult to refactor.  
+
+Instead, the inner circle should dictate the shape of the input. 
+
+[TRequest code snippet]
+
+The data is passed into the innner circle in the form of a request message which is defined by the innner circle (dependency pointing inwards). Similarly the result of the interaction is returned in the form of a response message, also defined by the inner circle.
+
+Both are passed in or out through the IRequestHandler<TRequest,TResponse> interface, which serves as the boundary between the application and delivery mechanism ('the web') that Uncle Bob mentions in his talk.
+
+
+Notice how this RequestMessage matches the use case we saw before. It's a clean object which knows nothing about the MVC framework and describes the use case.
+  
+We map the view model to a RequestMessage to keep the details of how the system is _delivered_ (viewmodel) from the way it works (use case / Request message).  
+
+_Note of warning_
+In many cases, the viewmodel is identical (1:1 in structure) to that of the request-model.
+In this case I usually use the _RequestMessage as the viewmodel_.
+This does not defy the 'Dependency rule' because it is a dependency which points inwards. However, this is risky business. If you get into this habit, you might start neglecting the careful examination of your use cases and start treating the viewmodel as the domain model. I recommend explicitly mapping for this reason.  
+
+
+Finally, the interactor does it's stuff. After evaluating some business logic, maybe it saves the data somewhere (invokes a persistence gateway in the outer layer) or sends an email to the real estate agent (invokes an email service in the outer layer). 
+
+
+Uncle Bob: 
+> Similarly, data is converted, in this layer, from the form most convenient for entities and use cases, into the form most convenient for whatever persistence framework is being used. i.e. The Database. 
+> Also in this layer is any other adapter necessary to convert data from some external form, such as an external service, to the internal form used by the use cases and entities.
+
+The interactor returns a TResponse message to the controller and the use case has been completed.The controller might still do whatever it needs to do to present a confirmation message to the user. But the interactor does not care about this because it's work is done. 
+ 
+
+## Frameworks and Drivers.
+Uncle Bob: 
+> The outermost layer is generally composed of frameworks and tools such as the Database, the Web Framework, etc. Generally you don’t write much code in this layer other than glue code that communicates to the next circle inwards.
+
+That's right and there is not much to be said about it here. Let the view-engines parse html and let the ADO drivers do their SQL stuff. But keep it away from the inner business logic circles. 
+
+
+#Conclusion
+The 'inwards dependency rule' is a way to keep your business rule unaffected by externalities like web frameworks and databases.
+This keeps the business rules clean, easily changable and easily testable. 
+
+You can find a full code example here:
+[code snippet]
+
+
+
+
+
+
