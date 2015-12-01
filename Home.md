@@ -83,7 +83,6 @@ There is a lot that can be said about how to model a business domain, but the lo
 Examples in Funda might be:
 - House
 - User (consumer or realtor)
-- Complex search query
 - Advertising campaign
 - Invoicing policies 
 - etcetera...
@@ -102,8 +101,8 @@ This can be expressed in a formal use-case. For Example
 > Use case: Contact real estate agent
 > 
 > Data:
-> - Customer email address
-> - Customer phone number
+> - Customer email address (required, must be valid)
+> - Customer phone number (required)
 > - House Address
 > 
 > Primary Course
