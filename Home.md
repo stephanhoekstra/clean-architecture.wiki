@@ -134,19 +134,7 @@ In the clean architecture, the 'primary case' of a Use Case like this one maps n
             //validation logic
         }
     }
-
-    public class ContactAgentRequestMessage
-    {
-        public string CustomerEmailAddress { get; set; }
-        public int CustomerPhoneNumber { get; set; }
-        public string HouseAddress { get; set; } //the house in which the customer is potentially interested
-    }
-
-    public class ContactAgentResponseMessage
-    {
-        public ResponseStatus Status { get; set; }
-
-    }`
+`
  
 The interactor accepts a plain request message, and returns a plain message object. 
 This is how we de-couple the business rules from the Interface adapters (usually MVC controllers in my case, because I work at Funda where we make build applications for the web, and we use Asp.Net MVC).   
@@ -170,31 +158,33 @@ These are at the center of the architecture and have no outbond dependencies (on
 
 #Done!
 ![Nala Cat looks confused!?](https://github.com/stephanhoekstra/clean-architecture/blob/master/Content/8453164.png?raw=true)
+
+
 Yes, really. Kinda...
 
-With these parts: 
+With these parts you have everything you need to model, express, and unit test the problems that are unique (and interesting) to your project. 
 * The interactor classes, 
 * request-response messages, and 
 * the 'business domain' objects
 
-You have everything you need to model the problems that are unique (and interesting) to your project. 
+Below I will go into how to tie these parts together in a web application. 
+And of course that has it's place in a real world scenario.
 
-Below I will go into how to tie these parts together in a web application, and of course that has it's place in a real world scenario.
+But I'm not joking that in a way, for many projects the business rules can be 'done' without implementing the web, or persistence.
 
-But the key insight for me was that with these parts you already have every tool you need to model your project or company's unique and interesting business rules and problems. And you can add all of the other stuff later. The website and the ORM, the database queries. All of these things have their place, but that place should not at the center of your design.
+A key insight for me was that with these parts you already have every tool you need to model your project or company's unique and interesting business rules and problems. 
+You could write unit tests or a small console app to talk to these classes, and prove that in principle the business logic works. 
+
+And you can add all of the other stuff later. The website and the ORM (if you want one), the database queries. All of these things have their place, but that place should not be at the center of your design.
 
 Still, let's have a look at them.
 
 #Interface Adapters
-
-
-
 At Funda, I mostly work on complex (web) applications using the Microsoft .Net stack. 
-I use the following structure in most of the projects that I work on.
+In addition to the business logic discussed above, I use the following parts in most of the web projects that I work on.
 
 - Frameworks and Drivers: Asp.Net Framework, SQL Server, Ado.Net, etcetera.
 - Interface Adapters: MVC Controllers, Gateways (Repository pattern)
-- Business Rules: Messages, Validators, Use cases, Entities
 
 Uncle Bob: 
 > The software in this layer is a set of adapters that convert data from the format most convenient for the use cases and entities, to the format most convenient for some external agency such as the Database or the Web. It is this layer, for example, that will wholly contain the MVC architecture of a GUI. The Presenters, Views, and Controllers all belong in here. The models are likely just data structures that are passed from the controllers to the use cases, and then back from the use cases to the presenters and views.
