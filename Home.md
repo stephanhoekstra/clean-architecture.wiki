@@ -1,7 +1,10 @@
 # Discovering the clean architecture
-As a junior software developer I have always had this intuition that I was doing something fundamentally wrong. I was getting stuff done but always ended up painting myself into a corner. Something was off. But I could not put my finger on it. Where to start?   
+A few years ago I stumbled upon on inspiring talk by Robert Martin about seperation of concerns. It hit home with me because it addressed a nagging feeling that I've had for a long time working as a web developer. 
 
-A few years ago I stumbled upon on inspiring talk by Robert Martin about seperation of concerns. It hit home with me because it addressed that feeling and clearly outlined an alternative: a 'clean architecture'.
+As a web developer and aspiring software engineer I have always had this intuition that I was doing something fundamentally wrong. As a junior I was getting stuff done but always ended up painting myself into a corner. 
+I knew I was missing something. But I could not put my finger on it. Where to start?   
+
+In his talk Uncle Bob clearly outlined an alternative: building applications (for the web) within a 'clean architecture'.
 
 This post is about how I've tried to put some of his ideas into practice.
 
@@ -30,25 +33,31 @@ In this talk Uncle Bob describes a different approach, a clean architecture in w
 This spoke directly to the concerns I had before and it even offered a solution. But there was a problem! Uncle Bob _didn't show me any source code_. 
 I didn't grasp the ideas well enough to implement them without an example.
 
-So I and read his books and studied video courses, and learned a lot in the process.
+So I dug in and read his books and studied video courses, and learned a lot in the process.
 But I was still struggling trying to apply these principles in real world projects. 
 
 After a while I figured out an approach that adheres to some of these principles and also works really well for me in practice. 
-In this blogpost I will clarify some of the implementation details - I hope to explain how these work _for me_ and maybe share some code examples that I wish my younger self would have had access to years ago. 
- 
 
- 
+In this blogpost I will clarify some of the implementation details - I hope to explain how these work _for me_ and maybe share some code examples that I wish my younger self would have had access to years ago. 
+  
 #Clean architecture in a nutshell
 
 If you are completely unfamiliar with the 'clean architecture', do not expect me to explain it in detail here.
-This article is not an attempt to explain the clean architecture, instead I will follow his architectural advice (https://blog.8thlight.com/uncle-bob/2012/08/13/the-clean-architecture.html) and prop it up with examples of my real world implementations.
+Instead start by watching the video above and reading [the original blog post](https://blog.8thlight.com/uncle-bob/2012/08/13/the-clean-architecture.html) by Uncle Bob.
+
+This article is not an attempt to explain the clean architecture, instead I will follow his architectural advice  and prop it up with examples of my real world implementations.
  
 I will just summarise some key elements of the architecture here to get you start, and then I will focus on the implementation.
 
-https://raw.githubusercontent.com/stephanhoekstra/clean-architecture/master/Content/Clean-Architecture.png)
+
+## The Dependency Rule
+![Clean Architecture diagram](https://raw.githubusercontent.com/stephanhoekstra/clean-architecture/master/Content/Clean-Architecture.png))
 
 One of the goals of the clean architecture is to give center stage to the business logic of the application / enterprise.
 This is visualised above where the domain and use cases are positioned in the center of the 'onion'. 
+
+Uncle Bob:
+> The concentric circles represent different areas of software. In general, the further in you go, the higher level the software becomes. The outer circles are mechanisms. The inner circles are policies.
 
 Notice that the dependencies in this diagram always point **inwards** when crossing architectural boundaries. This ensures that your business rules are independent of your choices in framework. The more general 'policies' and business rules do not depend on the more concrete implementations and frameworks.
 
@@ -56,14 +65,11 @@ This has has some benefits:
 - separation of concerns
 - business rules _just describe_ how your business domain actually works, nothing else
 - easy to change data storage, or web framework architecture, without having to change the business rule code
-- unit testability and safe refactoring of business rules as you learn more about your domain. (It supports 'agile')
+- set up to allow unit testability and safe refactoring of business rules as you learn more about your domain.
 
 The 'inwards dependency' rule is not limited to the business rules, but applies everywhere. However, for me, isolation of the business rules is one of the most valuable things this design has to offer.
 
-## The Dependency Rule
-
-Uncle Bob:
-> The concentric circles represent different areas of software. In general, the further in you go, the higher level the software becomes. The outer circles are mechanisms. The inner circles are policies.
+## Peeling the onion
 
 At Funda, I mostly work on complex (web) applications using the Microsoft .Net stack. 
 I use the following structure in most of the projects that I work on.
