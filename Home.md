@@ -102,7 +102,8 @@ This use case might apply to console application, or a phone-in call centre. You
 
 In the clean architecture, the 'primary case' of a Use Case like this one maps nicely onto an Interactor Object. Interactor objects are objects which model the interactions of the user with the system (the use case) in terms of manipulating the domain entities.
 
-`public class ContactAgentInteractor
+`
+public class ContactAgentInteractor
     {
         private readonly IRepository<HouseViewing> _repository = new InMemoryHouseViewingRepository();
         private readonly EmailService _emailService = new EmailService();
