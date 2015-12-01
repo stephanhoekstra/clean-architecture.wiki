@@ -169,6 +169,9 @@ Examples in Funda might be:
 These are at the center of the architecture and have no outbond dependencies (on frameworks, databases or the web.)  
 
 #Done!
+![Nala Cat looks confused!?](https://github.com/stephanhoekstra/clean-architecture/blob/master/Content/8453164.png?raw=true)
+Yes, really. Kinda...
+
 With these parts: 
 * The interactor classes, 
 * request-response messages, and 
