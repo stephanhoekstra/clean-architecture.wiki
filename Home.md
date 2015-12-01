@@ -131,9 +131,7 @@ In the clean architecture, the 'primary case' of a Use Case like this one maps n
 
         private bool Validate(ContactAgentRequestMessage requestMessage)
         {
-            if (string.IsNullOrEmpty(requestMessage.CustomerEmailAddress)) return false;
-            if (string.IsNullOrEmpty(requestMessage.HouseAddress)) return false;
-            return true;
+            //validation logic
         }
     }
 
@@ -153,24 +151,13 @@ In the clean architecture, the 'primary case' of a Use Case like this one maps n
 The interactor accepts a plain request message, and returns a plain message object. 
 This is how we de-couple the business rules from the Interface adapters (usually MVC controllers in my case, because I work at Funda where we make build applications for the web, and we use Asp.Net MVC).   
 
-
-
-
-
-At Funda, I mostly work on complex (web) applications using the Microsoft .Net stack. 
-I use the following structure in most of the projects that I work on.
-
-- Frameworks and Drivers: Asp.Net Framework, SQL Server, Ado.Net, etcetera.
-- Interface Adapters: MVC Controllers, Gateways (Repository pattern)
-- Business Rules: Messages, Validators, Use cases, Entities
-
 #Entities
 Uncle Bob: 
 > Entities encapsulate Enterprise wide business rules. An entity can be an object with methods, or it can be a set of data structures and functions. It doesn’t matter so long as the entities could be used by many different applications in the enterprise.
 
 > If you don’t have an enterprise, and are just writing a single application, then these entities are the business objects of the application. They encapsulate the most general and high-level rules. They are the least likely to change when something external changes. For example, you would not expect these objects to be affected by a change to page navigation, or security. No operational change to any particular application should affect the entity layer.
 
-There is a lot that can be said about how to model a business domain, but the low level implementation is pretty straightforward: I use 'plain old c# objects' that model how the most general objects and policies in the application. 
+There is a lot that can be said about how to model a business domain that I will not go into here, but the low level implementation is pretty straightforward: I use 'plain old c# objects' that model how the most general objects and policies in the application. 
 
 Examples in Funda might be:
 - House
@@ -181,9 +168,30 @@ Examples in Funda might be:
   
 These are at the center of the architecture and have no outbond dependencies (on frameworks, databases or the web.)  
 
+#Done!
+With these parts: 
+* The interactor classes, 
+* request-response messages, and 
+* the 'business domain' objects
 
+You have everything you need to model the problems that are unique (and interesting) to your project. 
+
+Below I will go into how to tie these parts together in a web application, and of course that has it's place in a real world scenario.
+
+But the key insight for me was that with these parts you already have every tool you need to model your project or company's unique and interesting business rules and problems. And you can add all of the other stuff later. The website and the ORM, the database queries. All of these things have their place, but that place should not at the center of your design.
+
+Still, let's have a look at them.
 
 #Interface Adapters
+
+
+
+At Funda, I mostly work on complex (web) applications using the Microsoft .Net stack. 
+I use the following structure in most of the projects that I work on.
+
+- Frameworks and Drivers: Asp.Net Framework, SQL Server, Ado.Net, etcetera.
+- Interface Adapters: MVC Controllers, Gateways (Repository pattern)
+- Business Rules: Messages, Validators, Use cases, Entities
 
 Uncle Bob: 
 > The software in this layer is a set of adapters that convert data from the format most convenient for the use cases and entities, to the format most convenient for some external agency such as the Database or the Web. It is this layer, for example, that will wholly contain the MVC architecture of a GUI. The Presenters, Views, and Controllers all belong in here. The models are likely just data structures that are passed from the controllers to the use cases, and then back from the use cases to the presenters and views.
