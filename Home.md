@@ -51,7 +51,7 @@ I will just summarise some key elements of the architecture here to get you star
 
 
 ## The Dependency Rule
-![Clean Architecture diagram](https://raw.githubusercontent.com/stephanhoekstra/clean-architecture/master/Content/Clean-Architecture.png))
+![Clean Architecture diagram](https://raw.githubusercontent.com/stephanhoekstra/clean-architecture/master/Content/Clean-Architecture.png)
 
 One of the goals of the clean architecture is to give center stage to the business logic of the application / enterprise.
 This is visualised above where the domain and use cases are positioned in the center of the 'onion'. 
@@ -69,40 +69,13 @@ This has has some benefits:
 
 The 'inwards dependency' rule is not limited to the business rules, but applies everywhere. However, for me, isolation of the business rules is one of the most valuable things this design has to offer.
 
-## Peeling the onion
+## Peeling the onion - let's start with Use Cases
+Let's have a look at an implementation and see some code. 
+We'll start with 'use cases' because this is a natural place to start. Usually we begin a project with a purpose. The software should slve some real world problem that the user has.
 
-At Funda, I mostly work on complex (web) applications using the Microsoft .Net stack. 
-I use the following structure in most of the projects that I work on.
+What should the software do and how does the user interact with it? 
 
-- Frameworks and Drivers: Asp.Net Framework, SQL Server, Ado.Net, etcetera.
-- Interface Adapters: MVC Controllers, Gateways (Repository pattern)
-- Business Rules: Messages, Validators, Use cases, Entities
-
-#Entities
-Uncle Bob: 
-> Entities encapsulate Enterprise wide business rules. An entity can be an object with methods, or it can be a set of data structures and functions. It doesn’t matter so long as the entities could be used by many different applications in the enterprise.
-
-> If you don’t have an enterprise, and are just writing a single application, then these entities are the business objects of the application. They encapsulate the most general and high-level rules. They are the least likely to change when something external changes. For example, you would not expect these objects to be affected by a change to page navigation, or security. No operational change to any particular application should affect the entity layer.
-
-There is a lot that can be said about how to model a business domain, but the low level implementation is pretty straightforward: I use 'plain old c# objects' that model how the most general objects and policies in the application. 
-
-Examples in Funda might be:
-- House
-- User (consumer or realtor)
-- Advertising campaign
-- Invoicing policies 
-- etcetera...
-  
-These are at the center of the architecture and have no outbond dependencies (on frameworks, databases or the web.)  
-
-#Use Cases
-Uncle Bob: 
-> The software in this layer contains application specific business rules. It encapsulates and implements all of the use cases of the system. These use cases orchestrate the flow of data to and from the entities, and direct those entities to use their enterprise wide business rules to achieve the goals of the use case.
-
-At Funda we use scrum and user stories which capture the intention of the end-user and the business value of the functionality that we're going to build. 
-I try to get at the details of what it actually means to get this user story done before building it by capturing the functional details of the user story.
-
-This can be expressed in a formal use-case. For Example 
+At Funda we use scrum and, within scrum, user stories which try to capture the intention of the end-user and the business value of the functionality that we're going to build. This can be expressed in a formal use-case. For Example: 
 
 > Use case: Contact real estate agent
 > 
@@ -129,11 +102,85 @@ This use case might apply to console application, or a phone-in call centre. You
 
 In the clean architecture, the 'primary case' of a Use Case like this one maps nicely onto an Interactor Object. Interactor objects are objects which model the interactions of the user with the system (the use case) in terms of manipulating the domain entities.
 
-[code snippet here]
-https://gist.github.com/stephanhoekstra/f8e32f65c0f8bb021a7d
+`public class ContactAgentInteractor
+    {
+        private readonly IRepository<HouseViewing> _repository = new InMemoryHouseViewingRepository();
+        private readonly EmailService _emailService = new EmailService();
+
+        public ContactAgentResponseMessage Handle(ContactAgentRequestMessage requestMessage)
+        {
+            if (Validate(requestMessage) == false)
+                return new ContactAgentResponseMessage
+                {
+                    Status = ResponseStatus.ValidationFailed
+                };
+
+            var viewing = new HouseViewing
+            {
+                CustomerEmailAddress = requestMessage.CustomerEmailAddress,
+                CustomerPhoneNumber = requestMessage.CustomerPhoneNumber,
+                DateTime = null //determined later
+            };
+
+            _repository.Save(viewing);//specify that the entity should be saved, but we don't care how.
+
+            _emailService.SendEmail(viewing);
+
+            return new ContactAgentResponseMessage();
+        }
+
+        private bool Validate(ContactAgentRequestMessage requestMessage)
+        {
+            if (string.IsNullOrEmpty(requestMessage.CustomerEmailAddress)) return false;
+            if (string.IsNullOrEmpty(requestMessage.HouseAddress)) return false;
+            return true;
+        }
+    }
+
+    public class ContactAgentRequestMessage
+    {
+        public string CustomerEmailAddress { get; set; }
+        public int CustomerPhoneNumber { get; set; }
+        public string HouseAddress { get; set; } //the house in which the customer is potentially interested
+    }
+
+    public class ContactAgentResponseMessage
+    {
+        public ResponseStatus Status { get; set; }
+
+    }`
  
 The interactor accepts a plain request message, and returns a plain message object. 
-This is how we de-couple the business rules from the Interface adapters (usually MVC controllers in my case).   
+This is how we de-couple the business rules from the Interface adapters (usually MVC controllers in my case, because I work at Funda where we make build applications for the web, and we use Asp.Net MVC).   
+
+
+
+
+
+At Funda, I mostly work on complex (web) applications using the Microsoft .Net stack. 
+I use the following structure in most of the projects that I work on.
+
+- Frameworks and Drivers: Asp.Net Framework, SQL Server, Ado.Net, etcetera.
+- Interface Adapters: MVC Controllers, Gateways (Repository pattern)
+- Business Rules: Messages, Validators, Use cases, Entities
+
+#Entities
+Uncle Bob: 
+> Entities encapsulate Enterprise wide business rules. An entity can be an object with methods, or it can be a set of data structures and functions. It doesn’t matter so long as the entities could be used by many different applications in the enterprise.
+
+> If you don’t have an enterprise, and are just writing a single application, then these entities are the business objects of the application. They encapsulate the most general and high-level rules. They are the least likely to change when something external changes. For example, you would not expect these objects to be affected by a change to page navigation, or security. No operational change to any particular application should affect the entity layer.
+
+There is a lot that can be said about how to model a business domain, but the low level implementation is pretty straightforward: I use 'plain old c# objects' that model how the most general objects and policies in the application. 
+
+Examples in Funda might be:
+- House
+- User (consumer or realtor)
+- Advertising campaign
+- Invoicing policies 
+- etcetera...
+  
+These are at the center of the architecture and have no outbond dependencies (on frameworks, databases or the web.)  
+
 
 
 #Interface Adapters
@@ -211,7 +258,6 @@ This keeps the business rules clean, easily changable and easily testable.
 
 You can find a full code example here:
 [code snippet]
-
 
 
 
